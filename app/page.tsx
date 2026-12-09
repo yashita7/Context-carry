@@ -1,4 +1,5 @@
 import { GEMINI_FREE_TIER, PAYMENTS_LIVE } from "@/lib/config";
+import ThemeToggle from "@/components/ThemeToggle";
 import Carry from "@/components/Carry";
 import HeroDemo from "@/components/HeroDemo";
 import Icon from "@/components/Icon";
@@ -55,6 +56,7 @@ export default function Home() {
             <a href="#features">Features</a>
             <a href="#pricing">Pricing</a>
             <a href="#faq">FAQ</a>
+            <ThemeToggle />
             <a href="#paste" className="nav-cta">Try it free</a>
           </nav>
         </header>

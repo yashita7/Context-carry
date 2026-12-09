@@ -1,4 +1,5 @@
 import Logo from "./Logo";
+import ThemeToggle from "./ThemeToggle";
 
 // Fill these in before you activate Razorpay: it checks that these pages exist and are real.
 export const BUSINESS = {
@@ -16,6 +17,7 @@ export default function Policy({ title, children }: { title: string; children: R
     <main>
       <header className="nav">
         <Logo />
+        <ThemeToggle />
       </header>
       <article className="doc">
         <h1>{title}</h1>
