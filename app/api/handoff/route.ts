@@ -5,7 +5,11 @@ import { redact } from "@/lib/redact";
 import { cleanChat } from "@/lib/clean";
 import { readPass, currentPeriod } from "@/lib/pass";
 import { incr, storeConfigured } from "@/lib/store";
+import { ANON_COOKIE, cookieOpts, readSession } from "@/lib/session";
+import crypto from "node:crypto";
 import {
+  ANON_FREE_TRIES,
+  ANON_IP_DAILY,
   FREE_CHAR_LIMIT,
   FREE_DAILY_RUNS,
   GLOBAL_FREE_DAILY_CAP,
@@ -74,23 +78,42 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  const user = readSession(req);
+  // Not-signed-in browsers get a random ID cookie, so their 2 tries are counted per browser, not per network.
+  const existingAnon = req.cookies.get(ANON_COOKIE)?.value;
+  const anonId = existingAnon && /^[A-Za-z0-9_-]{16,64}$/.test(existingAnon) ? existingAnon : crypto.randomBytes(18).toString("base64url");
+  const reply = (data: Record<string, unknown>, status = 200) => {
+    const res = NextResponse.json(data, { status });
+    if (!user && anonId !== existingAnon) res.cookies.set(ANON_COOKIE, anonId, cookieOpts(400 * DAY));
+    return res;
+  };
+  const globalCap = async (refunds: [string, number][]) => {
+    const all = await incr(`free:${day}`, DAY);
+    refunds.push([`free:${day}`, DAY]);
+    if (all > GLOBAL_FREE_DAILY_CAP) {
+      await refund(refunds);
+      return reply({ error: "So many people are using Context Carry today that free handoffs are paused until tomorrow." }, 429);
+    }
+    return null;
+  };
+
   const day = new Date().toISOString().slice(0, 10);
   const ip = (req.headers.get("x-forwarded-for") || "local").split(",")[0].trim();
   const isLong = chat.length > FREE_CHAR_LIMIT;
 
   if (isLong && !pass) {
-    return NextResponse.json(
+    return reply(
       {
         error: `This chat is ${chat.length.toLocaleString("en-IN")} characters. Free handoffs cover up to ${FREE_CHAR_LIMIT.toLocaleString("en-IN")}. Paste only the most recent part${process.env.NEXT_PUBLIC_PAYMENTS_LIVE === "1" ? `, or go Pro for chats up to ${PRO_CHAR_LIMIT.toLocaleString("en-IN")}` : ""}.`,
         needsPro: true,
       },
-      { status: 402 }
+      402
     );
   }
   if (chat.length > PRO_CHAR_LIMIT) {
-    return NextResponse.json(
+    return reply(
       { error: `This chat is ${chat.length.toLocaleString("en-IN")} characters. The maximum is ${PRO_CHAR_LIMIT.toLocaleString("en-IN")}. Paste only the part that matters.` },
-      { status: 413 }
+      413
     );
   }
 
@@ -106,45 +129,67 @@ export async function POST(req: NextRequest) {
       if (used > allowance) {
         await refund(refunds);
         const resets = new Date(period.resetsAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
-        return NextResponse.json(
+        return reply(
           { error: `You've used this month's ${allowance} Pro handoffs. They reset on ${resets}.` },
-          { status: 429 }
+          429
         );
       }
       left = allowance - used;
-    } else {
-      const mine = await incr(`ip:${ip}:${day}`, DAY);
-      refunds.push([`ip:${ip}:${day}`, DAY]);
+    } else if (user) {
+      // Signed in (free): 3 a day per Google account, wherever they are.
+      const mine = await incr(`user:${user.sub}:${day}`, DAY);
+      refunds.push([`user:${user.sub}:${day}`, DAY]);
       if (mine > FREE_DAILY_RUNS) {
         await refund(refunds);
-        return NextResponse.json(
-          { error: `You've used today's ${FREE_DAILY_RUNS} free handoffs. Go Pro for 100 a month, or come back tomorrow.`, needsPro: true },
-          { status: 429 }
+        return reply(
+          { error: `You've used today's ${FREE_DAILY_RUNS} free handoffs. Come back tomorrow${process.env.NEXT_PUBLIC_PAYMENTS_LIVE === "1" ? ", or go Pro for 100 a month" : ""}.`, needsPro: true },
+          429
         );
       }
-      const all = await incr(`free:${day}`, DAY);
-      refunds.push([`free:${day}`, DAY]);
-      if (all > GLOBAL_FREE_DAILY_CAP) {
+      left = FREE_DAILY_RUNS - mine;
+      const capHit = await globalCap(refunds);
+      if (capHit) return capHit;
+    } else {
+      // Not signed in: 2 tries per browser, once ever. Then sign in with Google.
+      if (!process.env.GOOGLE_CLIENT_ID && process.env.NODE_ENV === "production") {
+        console.error("GOOGLE_CLIENT_ID not set: not-signed-in users get only their 2 tries and can't sign in");
+      }
+      const tries = await incr(`anon:${anonId}`, 400 * DAY);
+      refunds.push([`anon:${anonId}`, 400 * DAY]);
+      if (tries > ANON_FREE_TRIES) {
         await refund(refunds);
-        return NextResponse.json(
-          { error: "So many people are using Context Carry today that free handoffs are paused until tomorrow. Pro still works.", needsPro: true },
-          { status: 429 }
+        return reply(
+          { error: `You've used your ${ANON_FREE_TRIES} free tries. Sign in with Google to keep going: ${FREE_DAILY_RUNS} free handoffs every day.`, needsSignIn: true },
+          401
         );
       }
+      // A loose per-network guard, so incognito windows can't drain the shared free quota.
+      const net = await incr(`anonip:${ip}:${day}`, DAY);
+      refunds.push([`anonip:${ip}:${day}`, DAY]);
+      if (net > ANON_IP_DAILY) {
+        await refund(refunds);
+        return reply(
+          { error: `Lots of people on your network have tried Context Carry today. Sign in with Google to keep going: ${FREE_DAILY_RUNS} free handoffs every day.`, needsSignIn: true },
+          401
+        );
+      }
+      left = ANON_FREE_TRIES - tries;
+      const capHit = await globalCap(refunds);
+      if (capHit) return capHit;
     }
   } catch (e) {
     console.error("Counter store failed", (e as Error).message);
-    return NextResponse.json({ error: "Something went wrong. Try again." }, { status: 500 });
+    return reply({ error: "Something went wrong. Try again." }, 500);
   }
 
   try {
     const out = await writeHandoff(chat, mode, target);
     const handoff = out.text.trim();
     if (!handoff) throw new Error("The AI model returned an empty answer. Try again.");
-    return NextResponse.json({ handoff, truncated: out.truncated, by: process.env.NODE_ENV !== "production" ? out.by : undefined, left });
+    return reply({ handoff, truncated: out.truncated, by: process.env.NODE_ENV !== "production" ? out.by : undefined, left });
   } catch (e) {
     await refund(refunds);
-    return NextResponse.json({ error: (e as Error).message || "Something went wrong." }, { status: 502 });
+    return reply({ error: (e as Error).message || "Something went wrong." }, 502);
   }
 }
 

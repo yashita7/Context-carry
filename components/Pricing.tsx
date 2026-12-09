@@ -54,7 +54,7 @@ export default function Pricing() {
             <li><Icon name="check" size={18} /> {FREE_DAILY_RUNS} handoffs a day</li>
             <li><Icon name="check" size={18} /> Chats up to {FREE_CHAR_LIMIT.toLocaleString("en-IN")} characters</li>
             <li><Icon name="check" size={18} /> Secrets removed before sending</li>
-            <li><Icon name="check" size={18} /> No sign-up</li>
+            <li><Icon name="check" size={18} /> First 2 without signing in</li>
           </ul>
           <a href="#tool" className="secondary cta-link full">Start free</a>
         </div>

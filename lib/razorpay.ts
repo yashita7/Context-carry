@@ -36,14 +36,15 @@ async function rzp(path: string, init?: RequestInit) {
 }
 
 /** The amount always comes from the server's price table, never from the browser. */
-export async function createOrder(plan: PlanId, currency: Currency) {
+export async function createOrder(plan: PlanId, currency: Currency, account?: { sub: string; email: string }) {
   return rzp("/orders", {
     method: "POST",
     body: JSON.stringify({
       amount: PLANS[plan].price[currency],
       currency,
       receipt: `cc_${plan}_${Date.now()}`,
-      notes: { product: "context-carry-pro", plan },
+      // The Google account that bought it, so Pro can follow the account across devices.
+      notes: { product: "context-carry-pro", plan, ...(account ? { account: account.sub, email: account.email } : {}) },
     }),
   });
 }

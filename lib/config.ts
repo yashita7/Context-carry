@@ -37,3 +37,8 @@ export const GEMINI_FREE_TIER = process.env.NEXT_PUBLIC_GEMINI_FREE_TIER === "1"
 
 /** Pro can be bought. Off until Razorpay is approved: the site then shows "Pro coming soon". Set when building. */
 export const PAYMENTS_LIVE = process.env.NEXT_PUBLIC_PAYMENTS_LIVE === "1";
+
+/** Handoffs someone can make before signing in. Counted per browser, once ever. */
+export const ANON_FREE_TRIES = 2;
+/** Loose guard per network (IP) per day for not-signed-in use, so incognito windows can't drain the free quota. */
+export const ANON_IP_DAILY = Number(process.env.ANON_IP_DAILY || 20);

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { readSession } from "@/lib/session";
 import { createOrder, paymentsConfigured } from "@/lib/razorpay";
 import { isCurrency, isPlan } from "@/lib/config";
 
@@ -13,8 +14,10 @@ export async function POST(req: NextRequest) {
   if (!isPlan(plan) || !isCurrency(currency)) {
     return NextResponse.json({ error: "Pick a plan." }, { status: 400 });
   }
+  const user = readSession(req);
+  if (!user) return NextResponse.json({ error: "Sign in with Google first, so Pro works on all your devices.", needsSignIn: true }, { status: 401 });
   try {
-    const order = await createOrder(plan, currency);
+    const order = await createOrder(plan, currency, user);
     return NextResponse.json({
       orderId: order.id,
       amount: order.amount,

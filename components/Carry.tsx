@@ -9,6 +9,7 @@ import { SAMPLE_CHAT, detectSource } from "@/lib/sample";
 import Redacted from "./Redacted";
 import { PLANS, formatPrice, FREE_CHAR_LIMIT, PRO_CHAR_LIMIT, GEMINI_FREE_TIER, PAYMENTS_LIVE, type Currency } from "@/lib/config";
 import { buyPlan, detectCurrency, loadPass, onPassChange, restorePurchase, type Pass } from "@/lib/checkout";
+import { onAccountChange, refreshAccount, signIn, type Account } from "@/lib/account";
 import Icon from "./Icon";
 
 type Target = "claude" | "chatgpt" | "gemini";
@@ -16,6 +17,18 @@ type Mode = "continue" | "second-opinion";
 
 // NEXT_PUBLIC_DEV_UNLIMITED=1 in .env.local lifts the free limit while testing locally.
 const DEV = process.env.NEXT_PUBLIC_DEV_UNLIMITED === "1";
+const PENDING_KEY = "cc_pending_chat";
+
+function GoogleMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
+      <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/>
+    </svg>
+  );
+}
 const FREE_LIMIT = DEV ? PRO_CHAR_LIMIT : FREE_CHAR_LIMIT;
 const PRO_LIMIT = PRO_CHAR_LIMIT;
 // Handoffs up to this length open already filled in. Longer ones are copied for you to paste.
@@ -53,6 +66,47 @@ export default function Carry() {
   const [tookSecs, setTookSecs] = useState<number | null>(null);
   const [writtenBy, setWrittenBy] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
+  const [account, setAccount] = useState<Account | null>(null);
+  const [needsSignIn, setNeedsSignIn] = useState(false);
+
+  // Account: who's signed in. After returning from Google, finish the handoff they started.
+  useEffect(() => {
+    const off = onAccountChange(setAccount);
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("signin") === "failed") {
+      setError("Google sign-in didn't finish. Try again.");
+      setNeedsSignIn(true);
+    }
+    refreshAccount().then((a) => {
+      if (!params.has("resume")) return;
+      history.replaceState(null, "", window.location.pathname + "#tool");
+      let pending: { chat: string; mode: Mode; question: string } | null = null;
+      try {
+        pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) || "null");
+        sessionStorage.removeItem(PENDING_KEY);
+      } catch {
+        pending = null;
+      }
+      if (!pending?.chat) return;
+      setChat(pending.chat);
+      setMode(pending.mode);
+      setQuestion(pending.question || "");
+      document.getElementById("tool")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (a.user) carry({ chat: pending.chat, mode: pending.mode });
+    });
+    return off;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** Keep what they pasted while they go to Google and back. */
+  function signInAndResume() {
+    try {
+      sessionStorage.setItem(PENDING_KEY, JSON.stringify({ chat, mode, question }));
+    } catch {
+      /* very large chats in private mode: they'll paste again */
+    }
+    signIn("/?resume=1");
+  }
 
   useEffect(() => {
     setPass(loadPass());
@@ -167,16 +221,19 @@ export default function Carry() {
     setShowPreview(true);
   }
 
-  async function carry() {
+  async function carry(override?: { chat: string; mode: Mode }) {
+    const text = override?.chat ?? chat;
+    const useMode = override?.mode ?? mode;
     setError(null);
     setNeedsPro(false);
+    setNeedsSignIn(false);
     setHandoff("");
     setCopied(null);
     setTruncated(false);
     setShowSent(false);
-    const c = cleanChat(chat);
+    const c = cleanChat(text);
     const r = redact(c.text);
-    setSent({ text: r.text, secrets: r.count, kinds: r.kinds, source: detectSource(chat) });
+    setSent({ text: r.text, secrets: r.count, kinds: r.kinds, source: detectSource(text) });
     setDetails(extractDetails(r.text));
     setLoading(true);
     setTookSecs(null);
@@ -185,12 +242,13 @@ export default function Carry() {
       const res = await fetch("/api/handoff", {
         method: "POST",
         headers: { "content-type": "application/json", ...(pass ? { "x-pass": pass.token } : {}) },
-        body: JSON.stringify({ chat: r.text, mode }),
+        body: JSON.stringify({ chat: r.text, mode: useMode }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(data.error || "Something went wrong. Try again.");
         setNeedsPro(!!data.needsPro);
+        setNeedsSignIn(!!data.needsSignIn);
         return;
       }
       setHandoff(data.handoff);
@@ -198,6 +256,7 @@ export default function Carry() {
       setWrittenBy(typeof data.by === "string" ? data.by : null);
       setTruncated(!!data.truncated);
       if (pass && typeof data.left === "number") updatePass({ ...pass, left: data.left });
+      else refreshAccount();
       setTimeout(() => document.getElementById("result")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
     } catch {
       setError("Couldn't reach the server. Check your connection and try again.");
@@ -294,7 +353,17 @@ export default function Carry() {
                 Pro · {pass.left} left this month
               </span>
             ) : (
-              <span className="pill">{DEV ? "Dev mode · no limits" : "Free · 3 a day"}</span>
+              <span className="pill">
+                {DEV
+                  ? "Dev mode · no limits"
+                  : account?.user
+                    ? `Free · ${account.freeLeft ?? 3} left today`
+                    : account && typeof account.triesLeft === "number"
+                      ? account.triesLeft > 0
+                        ? `${account.triesLeft} free ${account.triesLeft === 1 ? "try" : "tries"} left`
+                        : "Sign in to keep going"
+                      : "Free to try"}
+              </span>
             )}
             {chat && (
               <button className="ghost-btn" onClick={clearAll}>Clear</button>
@@ -364,7 +433,7 @@ export default function Carry() {
           </div>
         </div>
 
-        <button className="cta" onClick={carry} disabled={loading || !ready}>
+        <button className="cta" onClick={() => carry()} disabled={loading || !ready}>
           {loading ? (
             <><span className="spinner" aria-hidden /> Writing your handoff… {elapsed}s</>
           ) : (
@@ -384,8 +453,16 @@ export default function Carry() {
         )}
 
         {error && (
-          <div className="alert" role="alert">
+          <div className={`alert${needsSignIn ? " alert-signin" : ""}`} role="alert">
             <p>{error}</p>
+            {needsSignIn && (
+              <div className="alert-actions">
+                <button className="google-btn" onClick={signInAndResume}>
+                  <GoogleMark /> Continue with Google
+                </button>
+                <span className="alert-note">Your chat stays here. The handoff starts as soon as you&apos;re back.</span>
+              </div>
+            )}
             {needsPro && !PAYMENTS_LIVE && (
               <p className="alert-note">Pro, for long chats and no daily limit, opens in a few days.</p>
             )}

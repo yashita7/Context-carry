@@ -1,5 +1,6 @@
 import { GEMINI_FREE_TIER, PAYMENTS_LIVE } from "@/lib/config";
 import ThemeToggle from "@/components/ThemeToggle";
+import AccountButton from "@/components/AccountButton";
 import Carry from "@/components/Carry";
 import HeroDemo from "@/components/HeroDemo";
 import Icon from "@/components/Icon";
@@ -31,7 +32,7 @@ const FAQ = [
   },
   {
     q: "What does the free plan include?",
-    a: "3 handoffs a day for chats up to 20,000 characters, which is a short-to-medium chat. No sign-up or card. If your chat is longer, you can paste only the most recent part.",
+    a: "Your first 2 handoffs need no sign-up. After that, sign in with Google for 3 free handoffs every day, for chats up to 20,000 characters (a short-to-medium chat). No card needed. If your chat is longer, paste only the most recent part.",
   },
   {
     q: "Do you store my chats?",
@@ -57,13 +58,14 @@ export default function Home() {
             <a href="#pricing">Pricing</a>
             <a href="#faq">FAQ</a>
             <ThemeToggle />
+            <AccountButton />
             <a href="#paste" className="nav-cta">Try it free</a>
           </nav>
         </header>
 
         <section className="hero">
           <div className="hero-copy">
-            <p className="kicker"><span className="kicker-dot" /> Free to try, no sign-up</p>
+            <p className="kicker"><span className="kicker-dot" /> Try it free, no sign-up</p>
             <h1>Hit a limit? Move your chat to another AI without starting over.</h1>
             <p className="sub">
               Paste a long ChatGPT, Claude or Gemini conversation. Get one short handoff with your goal, decisions,
@@ -146,7 +148,7 @@ export default function Home() {
 
         <section className="section" id="pricing">
           <h2>Try it free. Go Pro when you use it every week.</h2>
-          <p className="section-sub">Free gives you 3 handoffs a day for shorter chats. Pro is for long chats and daily use.</p>
+          <p className="section-sub">Try 2 handoffs without signing in, then get 3 a day free with Google. Pro is for long chats and daily use.</p>
           <Pricing />
         </section>
 

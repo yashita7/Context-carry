@@ -25,6 +25,14 @@ export default function Page() {
           contain them.
         </p>
       )}
+      <h2>Your account</h2>
+      <p>
+        Your first 2 handoffs need no account. After that you sign in with Google. We receive only your name,
+        email address and Google&apos;s ID for your account, never your password. We use them to count your
+        free handoffs, to link a Pro purchase to you so it works on every device, and, rarely, to email you
+        about Context Carry. Signing in sets a cookie that keeps you signed in for 30 days; signing out removes it.
+        To have your details deleted, email us.
+      </p>
       <h2>Payments</h2>
       <p>
         Payments are handled by Razorpay. We never see your card or UPI details. We receive a payment ID and
@@ -32,8 +40,9 @@ export default function Page() {
       </p>
       <h2>Usage counters</h2>
       <p>
-        To enforce free limits we keep counts per IP address for up to 24 hours, and a count of handoffs
-        used per payment ID, in a hosted database. These contain no chat content.
+        To enforce free limits we keep counts, in a hosted database, of handoffs per browser (using a random ID
+        stored in a cookie), per signed-in account per day, and per IP address per day, plus a count of
+        handoffs used per Pro purchase. These contain no chat content.
       </p>
       <h2>Contact</h2>
       <p>{BUSINESS.email}</p>
