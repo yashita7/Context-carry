@@ -71,6 +71,8 @@ Rules:
 - If a <status_table> is given, it is the chat's own latest status for each item. Copy those statuses exactly. Never give a sprint, phase or group a stronger status than the weakest item in it, and never invent a status the table doesn't have.
 - Use plain Markdown only. No LaTeX (write → not $\\rightarrow$), no HTML.
 - Be faithful. Never invent facts, decisions or code that are not in the conversation. If something is ambiguous, say so in one short line.
+- Keep each detail attached to what the chat attached it to. Don't move skills, features, tools or numbers from one item onto another (general skills mentioned in a draft are not features of a specific project).
+- If the same thing appears under two names (a rename), use the latest name and mention the old one once ("NewName, formerly OldName").
 - Keep concrete facts that a newcomer couldn't guess: how things were tested or verified (which tool or script), which system talks to which (e.g. "the browser calls Supabase Auth directly"), exact file names to inspect, versions and settings. Dropping these makes the next assistant guess wrong.
 - Compress hard: drop greetings, thanks, apologies, dead ends that taught nothing, and repeated content.
 - Keep exact names, numbers, file paths, URLs, versions, env var names, commands and error messages.

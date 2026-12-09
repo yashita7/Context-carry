@@ -4,6 +4,7 @@ import { get } from "@/lib/store";
 import { ANON_FREE_TRIES, FREE_DAILY_RUNS } from "@/lib/config";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 // Who is this, and how many free handoffs do they have left?
 export async function GET(req: NextRequest) {
@@ -17,7 +18,9 @@ export async function GET(req: NextRequest) {
     const anon = req.cookies.get(ANON_COOKIE)?.value;
     const used = anon ? await get(`anon:${anon}`) : 0;
     return NextResponse.json({ user: null, triesLeft: Math.max(0, ANON_FREE_TRIES - used), signInReady });
-  } catch {
+  } catch (e) {
+    // The page then shows "Free to try" instead of a count. The log says why.
+    console.error("Account check failed:", (e as Error).message);
     return NextResponse.json({ user: user ? { email: user.email, name: user.name } : null, signInReady });
   }
 }

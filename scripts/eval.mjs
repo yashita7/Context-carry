@@ -94,9 +94,17 @@ const summary = [];
 // Reads "1. ...", "2. ..." lines into an array (missing numbers stay empty).
 function numbered(text, n) {
   const out = new Array(n).fill("");
+  let cur = -1;
   for (const line of text.split("\n")) {
     const m = line.match(/^\W*(?:ANSWER|VERDICT)\s*(\d+)\s*[:.)-]\**\s*(.*)$/i);
-    if (m && +m[1] >= 1 && +m[1] <= n && !out[+m[1] - 1]) out[+m[1] - 1] = m[2].trim();
+    if (m && +m[1] >= 1 && +m[1] <= n) {
+      cur = +m[1] - 1;
+      if (!out[cur]) out[cur] = m[2].trim();
+      else cur = -1;
+    } else if (cur >= 0 && line.trim()) {
+      // An answer that runs over several lines (e.g. a bulleted list) keeps all of them.
+      out[cur] += " " + line.trim();
+    }
   }
   return out;
 }

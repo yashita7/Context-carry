@@ -50,7 +50,6 @@ export default function Home() {
   return (
     <>
       <div className="hero-wrap">
-        <div className="glow" aria-hidden />
         <header className="nav">
           <Logo />
           <nav className="nav-links">
@@ -65,7 +64,6 @@ export default function Home() {
 
         <section className="hero">
           <div className="hero-copy">
-            <p className="kicker"><span className="kicker-dot" /> Try it free, no sign-up</p>
             <h1>Hit a limit? Move your chat to another AI without starting over.</h1>
             <p className="sub">
               Paste a long ChatGPT, Claude or Gemini conversation. Get one short handoff with your goal, decisions,
@@ -74,6 +72,7 @@ export default function Home() {
             <div className="hero-actions">
               <a href="#paste" className="cta cta-link">Paste a chat</a>
               <a href="#how" className="secondary cta-link">See how it works</a>
+              <span className="hero-note">2 free handoffs, no sign-up</span>
             </div>
             <ul className="works-with" aria-label="Works with">
               <li><span className="app-dot claude" /> Claude</li>
@@ -88,7 +87,7 @@ export default function Home() {
       <main>
         <Carry />
 
-        <section className="section" id="how">
+        <section className="section tinted" id="how">
           <h2>Three steps, under a minute</h2>
           <div className="how">
             <div className="how-card">
@@ -113,7 +112,7 @@ export default function Home() {
           <h2>What makes a good handoff</h2>
           <div className="features">
             {FEATURES.map((f) => (
-              <div className="feature" key={f.title}>
+              <div className={`feature feature-${f.tone}`} key={f.title}>
                 <span className={`feature-icon ${f.tone}`}><Icon name={f.icon} /></span>
                 <h3>{f.title}</h3>
                 <p>{f.body}</p>
@@ -146,13 +145,13 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="section" id="pricing">
+        <section className="section tinted" id="pricing">
           <h2>Try it free. Go Pro when you use it every week.</h2>
           <p className="section-sub">Try 2 handoffs without signing in, then get 3 a day free with Google. Pro is for long chats and daily use.</p>
           <Pricing />
         </section>
 
-        <section className="section faq" id="faq">
+        <section className="section faq tinted" id="faq">
           <div className="faq-wrap">
             <div className="faq-intro">
               <h2>Questions</h2>
@@ -180,7 +179,6 @@ export default function Home() {
         </section>
 
         <section className="closing">
-          <div className="closing-glow" aria-hidden />
           <h2>Next time you hit a limit, don&apos;t start over.</h2>
           <p>Paste the chat, get the handoff, keep going.</p>
           <div className="closing-actions"><a href="#paste" className="cta cta-link cta-light">Try it free</a><a href="#pricing" className="cta-link closing-link">See Pro plans</a></div>

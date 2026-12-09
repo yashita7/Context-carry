@@ -11,3 +11,4 @@ test-chats
 evals/*.output.md
 *.zip
 .vercel
+evals/x7-personal-brand.json

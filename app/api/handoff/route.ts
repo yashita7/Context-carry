@@ -4,7 +4,8 @@ import { writeHandoff } from "@/lib/handoff";
 import { redact } from "@/lib/redact";
 import { cleanChat } from "@/lib/clean";
 import { readPass, currentPeriod } from "@/lib/pass";
-import { incr, storeConfigured } from "@/lib/store";
+import { incr, storeConfigured, getText, setText } from "@/lib/store";
+import { SAMPLE_CHAT } from "@/lib/sample";
 import { ANON_COOKIE, cookieOpts, readSession } from "@/lib/session";
 import crypto from "node:crypto";
 import {
@@ -23,6 +24,12 @@ export const runtime = "nodejs";
 export const maxDuration = 300;
 
 const DAY = 24 * 60 * 60;
+
+// The built-in example ("Try an example") never uses a free try. Its handoff is written once,
+// cached for a week, and served to everyone who clicks the example without changing it.
+const norm = (s: string) => redact(cleanChat(s).text).text.trim();
+const SAMPLE_NORMALISED = norm(norm(SAMPLE_CHAT));
+const SAMPLE_CACHE_VERSION = "v1";
 
 export async function POST(req: NextRequest) {
   // Refuse oversized bodies before reading them.
@@ -56,6 +63,24 @@ export async function POST(req: NextRequest) {
       { error: "That's too short to need a handoff. Paste the whole conversation." },
       { status: 400 }
     );
+  }
+
+  if (chat === SAMPLE_NORMALISED) {
+    const key = `sample:${SAMPLE_CACHE_VERSION}:${mode}`;
+    try {
+      const cached = await getText(key).catch(() => null);
+      if (cached) {
+        const c = JSON.parse(cached);
+        return NextResponse.json({ ...c, sample: true, left: null });
+      }
+      const out = await writeHandoff(chat, mode, target);
+      const data = { handoff: out.text.trim(), truncated: out.truncated, by: out.by, added: out.added };
+      if (!out.truncated) await setText(key, JSON.stringify(data), 7 * DAY).catch(() => {});
+      return NextResponse.json({ ...data, sample: true, left: null });
+    } catch (e) {
+      console.error("Example handoff failed:", (e as Error).message);
+      return NextResponse.json({ error: "The example couldn't be written right now. Try again in a minute." }, { status: 502 });
+    }
   }
 
   let pass = null;

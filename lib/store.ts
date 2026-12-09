@@ -67,3 +67,22 @@ export async function setOnce(key: string, value: string, ttlSeconds: number): P
   mem.set(key, { v: 1, exp: Date.now() + ttlSeconds * 1000 });
   return true;
 }
+
+/** Reads a text value (used to cache the example's handoff). Returns null when missing. */
+export async function getText(key: string): Promise<string | null> {
+  if (storeConfigured()) {
+    const [r] = await redis([["GET", key]]);
+    return typeof r.result === "string" ? r.result : null;
+  }
+  const cur = textMem.get(key);
+  return cur && cur.exp > Date.now() ? cur.v : null;
+}
+
+export async function setText(key: string, value: string, ttlSeconds: number): Promise<void> {
+  if (storeConfigured()) {
+    await redis([["SET", key, value, "EX", ttlSeconds]]);
+    return;
+  }
+  textMem.set(key, { v: value, exp: Date.now() + ttlSeconds * 1000 });
+}
+const textMem = new Map<string, { v: string; exp: number }>();

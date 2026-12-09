@@ -20,8 +20,16 @@ export async function GET(req: NextRequest) {
     prompt: "select_account",
   });
   const authUrl = process.env.GOOGLE_AUTH_URL || "https://accounts.google.com/o/oauth2/v2/auth";
+  let sealed: string;
+  try {
+    sealed = seal("oauth", { state, back });
+  } catch (e) {
+    // Usually PASS_SECRET is missing or too short in the environment.
+    console.error("Google sign-in can't start:", (e as Error).message);
+    return NextResponse.redirect(new URL("/?signin=failed#tool", req.nextUrl.origin));
+  }
   const res = NextResponse.redirect(`${authUrl}?${params}`);
   // Remember the state (to block forged callbacks) and where to come back to, for 10 minutes.
-  res.cookies.set(STATE_COOKIE, seal("oauth", { state, back }), cookieOpts(600));
+  res.cookies.set(STATE_COOKIE, sealed, cookieOpts(600));
   return res;
 }
