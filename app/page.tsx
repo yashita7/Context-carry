@@ -32,7 +32,7 @@ const FAQ = [
   },
   {
     q: "What does the free plan include?",
-    a: "Your first 2 handoffs need no sign-up. After that, sign in with Google for 3 free handoffs every day, for chats up to 20,000 characters (a short-to-medium chat). No card needed. If your chat is longer, paste only the most recent part.",
+    a: "Your first 2 handoffs need no sign-up. After that, sign in with Google for 3 free handoffs every day, for chats up to 30,000 characters (a medium-length chat). No card needed. If your chat is longer, paste only the most recent part.",
   },
   {
     q: "Do you store my chats?",

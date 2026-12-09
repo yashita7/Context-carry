@@ -1,7 +1,7 @@
 // Product knobs in one place. Cost notes are in the README.
 
 // Free tier: a taste, not a product. Enough to see it work.
-export const FREE_CHAR_LIMIT = 20_000; // ~5k tokens, a short-to-medium chat
+export const FREE_CHAR_LIMIT = 30_000; // ~8k tokens, a medium-length chat
 export const FREE_DAILY_RUNS = 3; // per IP per day
 // Hard ceiling on free handoffs across ALL users per day, so a viral post can't drain your API bill.
 export const GLOBAL_FREE_DAILY_CAP = Number(process.env.GLOBAL_FREE_DAILY_CAP || 30);
