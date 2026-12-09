@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Icon from "./Icon";
-import { PLANS, FREE_CHAR_LIMIT, FREE_DAILY_RUNS, PRO_CHAR_LIMIT, formatPrice, type Currency, type PlanId } from "@/lib/config";
+import { PLANS, FREE_CHAR_LIMIT, FREE_DAILY_RUNS, PRO_CHAR_LIMIT, USD_PAYMENTS, formatPrice, type Currency, type PlanId } from "@/lib/config";
 import { PAYMENTS_LIVE } from "@/lib/config";
 import { buyPlan, detectCurrency, loadPass, onPassChange, type Pass } from "@/lib/checkout";
 
@@ -37,13 +37,17 @@ export default function Pricing() {
 
   return (
     <>
-      <div className="currency-toggle" role="group" aria-label="Currency">
-        {(["USD", "INR"] as Currency[]).map((c) => (
-          <button key={c} aria-pressed={currency === c} onClick={() => setCurrency(c)}>
-            {c === "USD" ? "$ USD" : "₹ INR"}
-          </button>
-        ))}
-      </div>
+      {USD_PAYMENTS ? (
+        <div className="currency-toggle" role="group" aria-label="Currency">
+          {(["USD", "INR"] as Currency[]).map((c) => (
+            <button key={c} aria-pressed={currency === c} onClick={() => setCurrency(c)}>
+              {c === "USD" ? "$ USD" : "₹ INR"}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p className="plans-fine currency-note">Prices in ₹. Pay with UPI or any card. Paying in $ opens soon.</p>
+      )}
 
       <div className="plans plans-3">
         <div className="plan">

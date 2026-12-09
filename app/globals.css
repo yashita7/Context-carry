@@ -294,6 +294,7 @@ textarea.chat::placeholder { color: var(--muted); }
 .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .hint { text-align: center; font-size: 0.9rem; color: var(--muted); margin: 10px 0 0; }
+.currency-note { text-align: left; margin: 0 0 18px; }
 .alert-note { margin: 8px 0 0; font-size: 0.9rem; }
 .hint.notice { font-size: 0.8rem; max-width: 60ch; margin: 10px auto 0; line-height: 1.5; }
 .hint.notice a { color: inherit; text-decoration: underline; }

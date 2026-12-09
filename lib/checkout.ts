@@ -1,5 +1,6 @@
 "use client";
 
+import { USD_PAYMENTS } from "./config";
 import type { Currency, PlanId } from "./config";
 
 export type Pass = { token: string; plan: PlanId; exp: number; left: number; resetsAt: number; paymentId: string };
@@ -15,6 +16,7 @@ declare global {
 
 /** Visitors in India see rupees (UPI works); everyone else sees dollars. */
 export function detectCurrency(): Currency {
+  if (!USD_PAYMENTS) return "INR";
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
     if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta") return "INR";
@@ -66,6 +68,11 @@ export async function buyPlan(plan: PlanId, currency: Currency): Promise<Pass | 
     body: JSON.stringify({ plan, currency }),
   });
   const order = await res.json().catch(() => ({}));
+  if (res.status === 401 && order.needsSignIn) {
+    // Pro is tied to a Google account: sign in, then come back to the plans.
+    window.location.href = `/api/auth/google?return=${encodeURIComponent("/#pricing")}`;
+    return null;
+  }
   if (!res.ok) throw new Error(order.error || "Couldn't start the payment.");
 
   return new Promise((resolve, reject) => {
@@ -77,6 +84,7 @@ export async function buyPlan(plan: PlanId, currency: Currency): Promise<Pass | 
       name: "Context Carry",
       description: plan === "yearly" ? "Pro, 1 year" : "Pro, 30 days",
       theme: { color: "#1a86ec" },
+      prefill: order.email ? { email: order.email } : undefined,
       modal: { ondismiss: () => resolve(null) },
       handler: async (resp: Record<string, string>) => {
         const v = await fetch("/api/razorpay/verify", {

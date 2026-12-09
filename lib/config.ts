@@ -42,3 +42,6 @@ export const PAYMENTS_LIVE = process.env.NEXT_PUBLIC_PAYMENTS_LIVE === "1";
 export const ANON_FREE_TRIES = 2;
 /** Loose guard per network (IP) per day for not-signed-in use, so incognito windows can't drain the free quota. */
 export const ANON_IP_DAILY = Number(process.env.ANON_IP_DAILY || 20);
+
+/** $ payments need Razorpay's separate international approval. Until it's on, prices and checkout are in ₹ only. */
+export const USD_PAYMENTS = process.env.NEXT_PUBLIC_USD_PAYMENTS === "1";
