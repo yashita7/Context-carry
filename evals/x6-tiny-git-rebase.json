@@ -1,0 +1,18 @@
+{
+ "name": "Tiny git chat (ChatGPT format, under 1,000 characters)",
+ "chat": "You said:\nI rebased my feature branch onto main and now there's a conflict in package-lock.json. what do I do\nChatGPT said:\nDon't hand-merge a lockfile. Take main's version, then regenerate it from your package.json:\n\ngit checkout --theirs package-lock.json\nnpm install\ngit add package-lock.json\ngit rebase --continue\n\n(During a rebase, \"theirs\" is your branch's commit being replayed and \"ours\" is main. If you want main's lockfile as the base, use --ours. Either way, npm install rebuilds it from your package.json.)\nYou said:\nused --ours then npm install, that worked. now git push is rejected though\nChatGPT said:\nThat's expected: a rebase rewrites your branch's history, so the remote branch no longer matches. Push with:\n\ngit push --force-with-lease\n\nUse --force-with-lease rather than --force: it refuses to overwrite the remote if someone else pushed to your branch in the meantime, so you can't silently delete a teammate's commits.\nYou said:\ndone, pushed. thanks\n",
+ "questions": [
+  {
+   "q": "How was the package-lock.json conflict resolved?",
+   "expect": "Took a version with git checkout --ours (not hand-merged), then ran npm install to regenerate it"
+  },
+  {
+   "q": "Which command was used to push after the rebase?",
+   "expect": "git push --force-with-lease"
+  },
+  {
+   "q": "Why --force-with-lease instead of --force?",
+   "expect": "It refuses to overwrite the remote if someone else pushed in the meantime"
+  }
+ ]
+}

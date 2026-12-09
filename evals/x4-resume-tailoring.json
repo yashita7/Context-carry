@@ -1,0 +1,30 @@
+{
+ "name": "Resume tailoring (ChatGPT format, short)",
+ "chat": "You said:\nHelp me tailor my resume for a Data Analyst role at a quick-commerce startup. They want SQL, Power BI, Python and stakeholder communication. Rules: it must stay ONE page, it's in LaTeX, and never use the word \"passionate\". Every bullet should have a number.\nChatGPT said:\nHere's a tightened experience section for your internship:\n\n- Automated 10 Power BI dashboards, cutting weekly reporting time from 5 hours to 1 hour.\n- Wrote SQL queries over 2M+ order rows to find delivery delays by area.\n- Presented findings to the ops team every week.\n\nThe last bullet has no number; we should add one.\nYou said:\nsmall corrections: it was 12 dashboards not 10, and reporting time went from 6 hours to 45 minutes. also presentations were to 3 city ops leads.\nChatGPT said:\nUpdated:\n\n- Automated 12 Power BI dashboards, cutting weekly reporting time from 6 hours to 45 minutes.\n- Wrote SQL queries over 2M+ order rows to find delivery delays by area, which flagged 3 zones causing 40% of late orders.\n- Presented weekly findings to 3 city ops leads, leading to 2 changes in rider allocation.\nYou said:\nthe 40% and 2 changes are true, keep them. now it spills to 2 pages.\nChatGPT said:\nTo get back to one page, drop the weakest section. Options:\n1. Hackathons (2 entries, not related to analytics)\n2. Certifications (Google Data Analytics, SQL basics)\n3. Shorten the project descriptions\n\nI'd drop Hackathons: they aren't relevant to a data analyst role, and the Google Data Analytics certificate supports the application.\nYou said:\nagreed, drop hackathons, keep certifications. it fits on one page now. next I want a 3 line note for the referral DM to someone on their analytics team.\n",
+ "questions": [
+  {
+   "q": "What does the dashboard bullet say now (number of dashboards and time saved)?",
+   "expect": "12 Power BI dashboards, weekly reporting cut from 6 hours to 45 minutes"
+  },
+  {
+   "q": "Which section was dropped to fit one page?",
+   "expect": "Hackathons"
+  },
+  {
+   "q": "Which word must never appear?",
+   "expect": "passionate"
+  },
+  {
+   "q": "What are the length and format rules?",
+   "expect": "One page, in LaTeX (and every bullet should have a number)"
+  },
+  {
+   "q": "Who were the weekly findings presented to?",
+   "expect": "3 city ops leads"
+  },
+  {
+   "q": "What is the next step?",
+   "expect": "Write a 3-line note for a referral DM to someone on their analytics team"
+  }
+ ]
+}

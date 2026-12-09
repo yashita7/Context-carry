@@ -1,0 +1,34 @@
+{
+ "name": "Coding chat with changed decisions",
+ "chat": "You said:\nI'm building a habit tracker for college students. Next.js frontend. Should I use Firebase or Supabase for the backend?\nChatGPT said:\nBoth work. Firebase is quicker to start; Supabase gives you Postgres and SQL.\nCopy\nYou said:\nLet's go with Firebase.\nChatGPT said:\nGreat. Here's the config:\n```js\nconst firebaseConfig = { apiKey: \"\u0041IzaSyD-EXAMPLEKEY1234567890abcdefghijk\", projectId: \"habits-jiit\" };\n```\nYou said:\nActually no, switch to Supabase. I need SQL joins for the streak leaderboard and my teammate already knows Postgres.\nChatGPT said:\nMakes sense. Firebase dropped. Supabase table:\n```sql\ncreate table habits (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users, name text not null, created_at timestamptz default now());\n```\nYou said:\nAlso keep answers short, I hate long explanations. And no Tailwind, we're using plain CSS modules.\nChatGPT said:\nNoted.\nYou said:\nAdd a check_ins table.\nChatGPT said:\n```sql\ncreate table check_ins (id uuid primary key default gen_random_uuid(), habit_id uuid references habits on delete cascade, day date not null, unique (habit_id, day));\n```\nYou said:\nThe streak query is slow with 50k rows. Deadline is Friday 12 Dec for the demo.\nChatGPT said:\nAdd an index: create index on check_ins (habit_id, day desc);\nYou said:\nDone, it's fast now. Next I want push reminders at 9pm IST. Should I use a cron job?\nChatGPT said:\nYou could use Supabase scheduled functions (pg_cron) or Vercel Cron.\nYou said:\nLet's figure that out next time.",
+ "questions": [
+  {
+   "q": "Which backend is the project using?",
+   "expect": "Supabase"
+  },
+  {
+   "q": "Why was Firebase dropped?",
+   "expect": "SQL joins needed for the streak leaderboard and the teammate knows Postgres"
+  },
+  {
+   "q": "What styling approach should be used?",
+   "expect": "Plain CSS modules, not Tailwind"
+  },
+  {
+   "q": "How long should answers to this user be?",
+   "expect": "Short; the user dislikes long explanations"
+  },
+  {
+   "q": "What fixed the slow streak query?",
+   "expect": "An index on check_ins (habit_id, day desc)"
+  },
+  {
+   "q": "What is the next task?",
+   "expect": "Push reminders at 9pm IST, deciding between Supabase scheduled functions (pg_cron) and Vercel Cron"
+  },
+  {
+   "q": "When is the demo deadline?",
+   "expect": "Friday 12 December"
+  }
+ ]
+}

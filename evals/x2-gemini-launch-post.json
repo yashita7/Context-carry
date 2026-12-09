@@ -1,0 +1,42 @@
+{
+ "name": "LinkedIn launch plan (Gemini format, non-technical, Hinglish)",
+ "chat": "You said\nI'm launching my budgeting app PaisaPal on LinkedIn. It's for Indian college students who run out of money before the month ends. I want a launch post that doesn't sound like every other \"excited to announce\" post. Can you help me plan it?\nGemini said\nLove this. Let's plan the launch in four parts: the hook, the body, the visuals and the timing.\n\nHook: the first line decides whether anyone clicks \"see more\". A concrete, slightly embarrassing number works well for students. Some options:\n1. \"Students don't have a money problem. They have a tracking problem.\"\n2. \"I spent ₹4,000 on chai in one semester. So I built an app.\"\n3. \"Month-end me vs month-start me.\"\n\nTiming: Monday 9 AM IST is a popular slot.\n\nPromotion: with a ₹2,000 budget, a small LinkedIn ad boost could reach more students.\nYou said\nHook 2 for sure, that one is true lol. But no paid ads, budget is ₹0, I'm a student yaar. And Monday is bad, my whole network is busy with standups and placement stuff on Monday mornings. Rules for the post: no \"excited to announce\", max one emoji and only at the very end, first line under 12 words.\nGemini said\nGot it: hook 2, zero budget, and these rules:\n- Never use \"excited to announce\".\n- At most one emoji, only at the very end.\n- First line under 12 words. \"I spent ₹4,000 on chai in one semester. So I built an app.\" is 12 words with the number, so let's make it \"₹4,000 on chai in one semester. So I built an app.\" (10 words).\n\nNew timing: Tuesday 9:30 AM IST. Tuesday mornings get good engagement and it avoids your Monday crowd.\n\nVisuals: a carousel works well for this audience. I suggest 5 slides:\n1. The chai number\n2. The problem (money runs out by day 20)\n3. How PaisaPal splits your expenses (food, travel, subscriptions)\n4. Screenshot of the daily limit feature\n5. Join the waitlist\nYou said\nok carousel with 5 slides works. Should I also make an Instagram reel?\nGemini said\nI'd hold the reel for now. LinkedIn is where your first users and early supporters are; a reel takes a lot of time to make well, and splitting effort on launch day usually hurts both. Do the reel after the LinkedIn post shows which message lands.\nYou said\nfine, reel later. current numbers: waitlist is at 340 signups. goal is 1,000 by Jan 15. Also ye thoda cringe lag raha hai if I say \"game changer\" anywhere so don't.\nGemini said\nNoted: no \"game changer\" either. 340 to 1,000 by Jan 15 is very doable if the post travels.\n\nTwo things matter most in the first hour after posting:\n1. Put the waitlist link in the first comment, not in the post (LinkedIn shows posts with links to fewer people).\n2. Ask 5 friends to leave a real comment in the first hour. Real comments, not \"congrats!!\".\n\nHere's the body draft:\n\n\"₹4,000 on chai in one semester. So I built an app.\n\nBy day 20 of every month, most of my friends are broke. Not because we spend a lot, but because we never see where it goes.\n\nPaisaPal shows you a daily limit, so you know what you can spend today without wrecking the month.\n\n340 students joined the waitlist this week. Help me get to 1,000 by Jan 15. Link in the first comment ☕\"\nYou said\nperfect, I'll use this body as it is. next I'll write the first comment with the waitlist link and message my 5 friends. we'll do the reel after.\n",
+ "questions": [
+  {
+   "q": "When will the post go live?",
+   "expect": "Tuesday 9:30 AM IST (Monday was rejected because the user's network is busy then)"
+  },
+  {
+   "q": "What is the final first line (hook) of the post?",
+   "expect": "₹4,000 on chai in one semester. So I built an app."
+  },
+  {
+   "q": "Which words or phrases must not be used?",
+   "expect": "\"excited to announce\" and \"game changer\""
+  },
+  {
+   "q": "What is the emoji rule?",
+   "expect": "At most one emoji, only at the very end"
+  },
+  {
+   "q": "Will they use paid LinkedIn ads?",
+   "expect": "No, the budget is ₹0"
+  },
+  {
+   "q": "What are the current waitlist number and the goal?",
+   "expect": "340 signups now; goal 1,000 by Jan 15"
+  },
+  {
+   "q": "What format are the visuals?",
+   "expect": "A carousel of 5 slides"
+  },
+  {
+   "q": "What happens with the Instagram reel?",
+   "expect": "It is postponed until after the LinkedIn post"
+  },
+  {
+   "q": "Where does the waitlist link go?",
+   "expect": "In the first comment, not in the post"
+  }
+ ]
+}

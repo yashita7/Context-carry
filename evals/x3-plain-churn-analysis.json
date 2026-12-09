@@ -1,0 +1,34 @@
+{
+ "name": "Churn root cause analysis (no speaker labels, SQL)",
+ "chat": "Our monthly churn jumped in October and my manager wants a root cause by Friday. Postgres. Tables: subscriptions(user_id, plan, platform, started_at, cancelled_at) and app_events(user_id, event, app_version, created_at). Churn = users who cancelled in the month / active users at the start of the month.\n\nLet's start by confirming the number itself. Here's a query for monthly churn:\n\nSELECT date_trunc('month', cancelled_at) AS month,\n       count(*) AS cancelled\nFROM subscriptions\nWHERE cancelled_at IS NOT NULL\nGROUP BY 1 ORDER BY 1;\n\nThen we divide by active users at the start of each month. Run it and share the result.\n\nSeptember 4.1%, October 6.8%. Earlier months were all between 3.9 and 4.3. So the spike is real. My first guess was the price change: on Oct 1 we raised the monthly plan from ₹299 to ₹349.\n\nThat's the obvious suspect, so let's test it directly. Existing subscribers were grandfathered at ₹299, so if price caused the churn, grandfathered users should churn much less than new users at ₹349. Compare churn for the two groups in October.\n\nGrandfathered: 6.7%. New price: 6.9%. Basically the same.\n\nThen the price change is very unlikely to be the cause: the people who never saw the new price churned just as much. Let's rule it out and look for something that hit everyone. Since you have platform on subscriptions, split October churn by platform.\n\nAndroid 9.4%, iOS 4.0%, web 4.2%. Whoa.\n\nThat's the signal. iOS and web are at their normal level; Android more than doubled. What changed on Android in early October?\n\nWe shipped Android app version 3.2.0 on Oct 3. It had the new reminders screen.\n\nThen that's the leading hypothesis: Android 3.2.0 broke something, probably reminders, and users who stopped getting reminders lapsed. To check it, compare reminder events before and after the release:\n\nSELECT app_version,\n       count(*) FILTER (WHERE event = 'reminder_shown') AS reminders_shown,\n       count(DISTINCT user_id) AS users\nFROM app_events\nWHERE created_at BETWEEN '2026-09-15' AND '2026-10-31'\n  AND app_version IN ('3.1.4', '3.2.0')\nGROUP BY app_version;\n\n3.1.4: 48,210 reminders for 6,120 users. 3.2.0: 3,905 reminders for 5,870 users. So reminders basically died in 3.2.0.\n\nThat's strong evidence. Reminders per user fell from about 7.9 to 0.7, roughly a 91% drop, on the version where churn doubled. It's still correlation, but it's specific and it matches the timing.\n\nOne request: always give me numbers to one decimal place, and put results in tables, not charts. My manager reads these on his phone.\n\nNoted: one decimal place, and tables instead of charts.\n\n| Group | October churn |\n| --- | --- |\n| Overall | 6.8% |\n| Grandfathered (₹299) | 6.7% |\n| New price (₹349) | 6.9% |\n| Android | 9.4% |\n| iOS | 4.0% |\n| Web | 4.2% |\n\n| App version | Reminders per user |\n| --- | --- |\n| 3.1.4 | 7.9 |\n| 3.2.0 | 0.7 |\n\nWhat should I do before Friday?\n\nTwo things. First, check Firebase Crashlytics for 3.2.0, especially any crash or error on the reminders screen or in the notification scheduler, so we know why reminders stopped. Second, the hotfix 3.2.1 is planned for Nov 2: after it ships, compare reminders per user and early-November churn for 3.2.1 against 3.2.0 to confirm the fix. Present it to your manager as \"price ruled out; Android 3.2.0 reminders bug is the leading cause, confirmation pending the 3.2.1 hotfix\".\n\nok. checking Crashlytics now.\n",
+ "questions": [
+  {
+   "q": "How much did churn change in October?",
+   "expect": "From 4.1% in September to 6.8% in October"
+  },
+  {
+   "q": "Was the October 1 price change the cause, and why?",
+   "expect": "No; grandfathered users at ₹299 churned about the same (6.7%) as new-price users (6.9%)"
+  },
+  {
+   "q": "What is the leading explanation for the spike?",
+   "expect": "Android app version 3.2.0 broke reminders, and Android churn rose far more than iOS and web"
+  },
+  {
+   "q": "What happened to reminders per user between versions 3.1.4 and 3.2.0?",
+   "expect": "They fell from about 7.9 to 0.7 per user"
+  },
+  {
+   "q": "How must numbers and results be presented?",
+   "expect": "One decimal place, and in tables rather than charts"
+  },
+  {
+   "q": "What are the next steps?",
+   "expect": "Check Firebase Crashlytics for 3.2.0 errors in reminders, then compare against the 3.2.1 hotfix planned for Nov 2"
+  },
+  {
+   "q": "Which table and column hold cancellation dates?",
+   "expect": "subscriptions.cancelled_at"
+  }
+ ]
+}

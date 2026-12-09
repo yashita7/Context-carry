@@ -1,0 +1,13 @@
+# Never upload these to Vercel
+.env
+.env.local
+.env.*.local
+backups
+test-chats
+logs
+evals/*.output.md
+context-carry.zip
+*.zip
+*.tsbuildinfo
+node_modules
+.next
