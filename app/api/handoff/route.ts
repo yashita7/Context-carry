@@ -178,7 +178,7 @@ export async function POST(req: NextRequest) {
       if (capHit) return capHit;
     }
   } catch (e) {
-    console.error("Counter store failed", (e as Error).message);
+    console.error("Counter store failed:", (e as Error).message);
     return reply({ error: "Something went wrong. Try again." }, 500);
   }
 

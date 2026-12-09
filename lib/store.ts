@@ -1,30 +1,43 @@
 // Tiny counter store. Uses Upstash Redis (REST, free tier) when configured,
 // otherwise an in-memory Map that is only good for local development.
 
-const URL_ = process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
+// Accept the REST URL with or without https:// and a trailing slash. A redis:// URL is the wrong one.
+const RAW_URL = (process.env.UPSTASH_REDIS_REST_URL || "").trim().replace(/^["']|["']$/g, "");
+const URL_ = RAW_URL ? (/^https?:\/\//.test(RAW_URL) ? RAW_URL : `https://${RAW_URL}`).replace(/\/+$/, "") : "";
+const TOKEN = (process.env.UPSTASH_REDIS_REST_TOKEN || "").trim().replace(/^["']|["']$/g, "");
 const mem = new Map<string, { v: number; exp: number }>();
 
 export const storeConfigured = () => !!(URL_ && TOKEN);
 
-async function redis(commands: (string | number)[][]): Promise<{ result: unknown }[]> {
+async function redis(commands: (string | number)[][]): Promise<{ result?: unknown; error?: string }[]> {
+  if (/^rediss?:/.test(RAW_URL)) {
+    throw new Error("UPSTASH_REDIS_REST_URL is the redis:// address. Use the https:// REST URL from Upstash instead.");
+  }
   const res = await fetch(`${URL_}/pipeline`, {
     method: "POST",
     headers: { authorization: `Bearer ${TOKEN}`, "content-type": "application/json" },
     body: JSON.stringify(commands),
     cache: "no-store",
   });
-  if (!res.ok) throw new Error(`Counter store error ${res.status}`);
-  return res.json();
+  if (!res.ok) {
+    const detail = (await res.text().catch(() => "")).slice(0, 200);
+    throw new Error(`Counter store error ${res.status}${res.status === 401 ? " (check UPSTASH_REDIS_REST_TOKEN)" : ""}: ${detail}`);
+  }
+  const out = (await res.json()) as { result?: unknown; error?: string }[];
+  const bad = out.find((r) => r && r.error);
+  if (bad) throw new Error(`Counter store command failed: ${bad.error}`);
+  return out;
 }
 
 /** Adds `by` to a counter and returns the new value. Sets the expiry on first write. */
 export async function incr(key: string, ttlSeconds: number, by = 1): Promise<number> {
   if (storeConfigured()) {
-    const [r] = await redis([
+    // INCRBY, then set the expiry only if the key has none yet (TTL -1). Works on every Redis version.
+    const [r, t] = await redis([
       ["INCRBY", key, by],
-      ["EXPIRE", key, ttlSeconds, "NX"],
+      ["TTL", key],
     ]);
+    if (Number(t.result) === -1) await redis([["EXPIRE", key, ttlSeconds]]);
     return Number(r.result);
   }
   const now = Date.now();
